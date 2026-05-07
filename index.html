@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS:GO - 反恐精英：全球攻势</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="90" font-size="90" opacity="0.03">CS:GO</text></svg>') repeat;
+            background-size: 200px 200px;
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            z-index: 1;
+            letter-spacing: 8px;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: #aaa;
+            margin-top: 20px;
+            z-index: 1;
+            letter-spacing: 4px;
+        }
+
+        .hero .subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 10px;
+            z-index: 1;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            padding: 15px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 40px;
+        }
+
+        nav a {
+            color: #888;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #f7971e;
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            text-align: center;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .about-text p {
+            margin-bottom: 20px;
+            color: #bbb;
+            font-size: 1.1rem;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #222;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #f7971e;
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card .label {
+            color: #888;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Maps Section */
+        .maps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .map-card {
+            background: #1a1a2e;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #222;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .map-card:hover {
+            transform: translateY(-5px);
+            border-color: #f7971e;
+        }
+
+        .map-card .map-image {
+            height: 180px;
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .map-card .map-info {
+            padding: 20px;
+        }
+
+        .map-card h3 {
+            color: #f7971e;
+            margin-bottom: 10px;
+        }
+
+        .map-card p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Weapons Section */
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .weapon-card {
+            background: #1a1a2e;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #222;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .weapon-card:hover {
+            transform: translateY(-5px);
+            border-color: #f7971e;
+        }
+
+        .weapon-card .weapon-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .weapon-card h3 {
+            color: #f7971e;
+            margin-bottom: 8px;
+        }
+
+        .weapon-card .price {
+            color: #ffd200;
+            font-weight: bold;
+        }
+
+        .weapon-card p {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* Pros Section */
+        .pros-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .pro-card {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #222;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .pro-card:hover {
+            transform: translateY(-5px);
+            border-color: #f7971e;
+        }
+
+        .pro-card .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #1a1a2e;
+            font-weight: 900;
+        }
+
+        .pro-card h3 {
+            color: #f7971e;
+            margin-bottom: 5px;
+        }
+
+        .pro-card .team {
+            color: #ffd200;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .pro-card p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            background: #0a0a0a;
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid #222;
+        }
+
+        footer p {
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        footer .links {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        footer a {
+            color: #888;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        footer a:hover {
+            color: #f7971e;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            nav a {
+                font-size: 0.8rem;
+            }
+
+            section h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Scroll Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="#home">首页</a></li>
+            <li><a href="#about">关于</a></li>
+            <li><a href="#maps">地图</a></li>
+            <li><a href="#weapons">武器</a></li>
+            <li><a href="#pros">职业选手</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="hero">
+        <h1>CS:GO</h1>
+        <p>反恐精英：全球攻势</p>
+        <p class="subtitle">Counter-Strike: Global Offensive</p>
+    </section>
+
+    <section id="about">
+        <h2>关于 CS:GO</h2>
+        <div class="about-content">
+            <div class="about-text">
+                <p>《反恐精英：全球攻势》（CS:GO）是由 Valve 和 Hidden Path Entertainment 开发的多人第一人称射击游戏。作为《反恐精英》系列的第四款作品，它于2012年8月21日发布，迅速成为全球最受欢迎的竞技射击游戏之一。</p>
+                <p>游戏延续了经典的 Terrorist（恐怖分子）vs Counter-Terrorist（反恐精英）对抗模式，以其高竞技性、战术深度和精准的枪法要求而闻名。2023年，CS:GO 被其续作 CS2 所取代，但 CS:GO 的传奇地位不可撼动。</p>
+                <p>CS:GO 拥有庞大的职业赛事体系，包括 Major 锦标赛、ESL Pro League、BLAST Premier 等顶级赛事，总奖金池超过数千万美元。</p>
+            </div>
+            <div class="about-stats">
+                <div class="stat-card">
+                    <div class="number">2012</div>
+                    <div class="label">发布年份</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">1.8B+</div>
+                    <div class="label">总玩家数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">#1</div>
+                    <div class="label">Steam 在线人数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">$100M+</div>
+                    <div class="label">赛事总奖金</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="maps">
+        <h2>经典地图</h2>
+        <div class="maps-grid">
+            <div class="map-card">
+                <div class="map-image">🏭</div>
+                <div class="map-info">
+                    <h3>Dust II</h3>
+                    <p>最经典的地图，没有之一。简单的三路结构，适合所有水平的玩家。A Long、B Tunnel、Mid 是每个 CS 玩家的必修课。</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-image">🌴</div>
+                <div class="map-info">
+                    <h3>Mirage</h3>
+                    <p>竞技比赛中最常出现的地图之一。以其中东风格建筑和复杂的战术路线著称，A site 的 Palace 和 B site 的 Apartments 是关键点位。</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-image">🏗️</div>
+                <div class="map-info">
+                    <h3>Inferno</h3>
+                    <p>以意大利风格小镇为背景，狭窄的巷道和密集的掩体使得近距离交火频繁。Banana 控制权是取胜的关键。</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-image">❄️</div>
+                <div class="map-info">
+                    <h3>Nuke</h3>
+                    <p>独特的垂直结构，分为楼上楼下两层。B site 位于地下，A site 在楼上。需要极强的团队配合和地图理解。</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-image">🏰</div>
+                <div class="map-info">
+                    <h3>Overpass</h3>
+                    <p>以德国柏林为背景的现代工业风格地图。B site 的 Canal 和 A site 的 Bathrooms 是激烈争夺的区域。</p>
+                </div>
+            </div>
+            <div class="map-card">
+                <div class="map-image">🏜️</div>
+                <div class="map-info">
+                    <h3>Cache</h3>
+                    <p>由社区制作并官方收录的地图。废弃的苏联风格小镇，A site 的 Highway 和 B site 的 Checkers 是标志性点位。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="weapons">
+        <h2>经典武器</h2>
+        <div class="weapons-grid">
+            <div class="weapon-card">
+                <div class="weapon-icon">🔫</div>
+                <h3>AK-47</h3>
+                <p class="price">$2,700</p>
+                <p>恐怖分子阵营的标志性步枪。高伤害、高精准，一枪爆头即可击杀。后坐力较大，需要压枪技巧。</p>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon">🎯</div>
+                <h3>AWP</h3>
+                <p class="price">$4,750</p>
+                <p>最强大的狙击步枪，一枪毙命（无论是否击中头部）。开镜速度慢，容错率低，但威力无可匹敌。</p>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon">⚡</div>
+                <h3>Desert Eagle</h3>
+                <p class="price">$700</p>
+                <p>威力巨大的手枪，一枪爆头可击杀任何敌人。被称为"沙鹰"，是 eco 局翻盘的神器。</p>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon">🛡️</div>
+                <h3>M4A4</h3>
+                <p class="price">$3,100</p>
+                <p>反恐精英阵营的主力步枪。精准度高、后坐力可控，是 CT 方最可靠的武器选择。</p>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon">💣</div>
+                <h3>HE 手雷</h3>
+                <p class="price">$300</p>
+                <p>高爆手雷，可对范围内的敌人造成大量伤害。用于清理死角、逼迫敌人走位或补刀。</p>
+            </div>
+            <div class="weapon-card">
+                <div class="weapon-icon">🔪</div>
+                <h3>蝴蝶刀</h3>
+                <p class="price">$???</p>
+                <p>CS:GO 中最受欢迎的皮肤刀具之一。价格从几百到数万美元不等，是身份和品味的象征。</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pros">
+        <h2>传奇职业选手</h2>
+        <div class="pros-grid">
+            <div class="pro-card">
+                <div class="avatar">s1</div>
+                <h3>s1mple</h3>
+                <p class="team">Natus Vincere (NAVI)</p>
+                <p>被公认为 CS:GO 历史上最伟大的选手。乌克兰天才，拥有无与伦比的个人能力和惊人的操作。2021年 PGL Major 冠军，多次获得 HLTV TOP 1。</p>
+            </div>
+            <div class="pro-card">
+                <div class="avatar">Zyw</div>
+                <h3>Zywoo</h3>
+                <p class="team">Team Vitality</p>
+                <p>法国天才少年，被称为"CS:GO 的梅西"。以极其稳定的发挥和冷静的决策著称。2019年、2020年、2023年 HLTV TOP 1。</p>
+            </div>
+            <div class="pro-card">
+                <div class="avatar">Dev</div>
+                <h3>device</h3>
+                <p class="team">Astralis / Ninjas in Pyjamas</p>
+                <p>丹麦传奇狙击手，Astralis 王朝的核心成员。4次 Major 冠军得主，以精准的 AWP 和冷静的残局处理闻名。</p>
+            </div>
+            <div class="pro-card">
+                <div class="avatar">Nip</div>
+                <h3>NiKo</h3>
+                <p class="team">FaZe Clan / G2</p>
+                <p>波黑巨星，被誉为"步枪之王"。拥有 CS:GO 中最强的步枪技术，尤其是 AK-47 的使用堪称教科书级别。</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>CS:GO 介绍页面 | 仅供学习参考</p>
+        <p>Counter-Strike: Global Offensive &copy; Valve Corporation</p>
+        <div class="links">
+            <a href="https://blog.counter-strike.net/" target="_blank">官方网站</a>
+            <a href="https://steamcommunity.com/app/730" target="_blank">Steam 页面</a>
+            <a href="https://www.hltv.org/" target="_blank">HLTV</a>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section, .stat-card, .map-card, .weapon-card, .pro-card').forEach(el => {
+            el.classList.add('fade-in');
+            observer.observe(el);
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
